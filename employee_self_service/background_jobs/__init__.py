@@ -160,7 +160,9 @@ def reminder_for_checkin():
                 shift_details.get("start_datetime"), "yyyy-MM-dd HH:mm:ss"
             )
             diff_minutes = time_diff_in_minutes(now_str, start_str)
-            if diff_minutes > flt(ess_notification_settings.get("check_in_reminder_after")):
+            if diff_minutes > flt(
+                ess_notification_settings.get("check_in_reminder_after")
+            ):
                 logs_employee = frappe.db.sql(
                     """
 					SELECT DISTINCT employee
@@ -172,11 +174,15 @@ def reminder_for_checkin():
                     as_dict=True,
                 )
                 checkedin_employees = [row.employee for row in logs_employee]
-                employees = get_assigned_employees(shift.name, today(), checkedin_employees)
+                employees = get_assigned_employees(
+                    shift.name, today(), checkedin_employees
+                )
 
                 employees_to_skip = (
                     get_employees_to_skip([row.employee for row in employees])
-                    if cint(ess_notification_settings.exclude_employees_on_holiday_or_leave)
+                    if cint(
+                        ess_notification_settings.exclude_employees_on_holiday_or_leave
+                    )
                     else set()
                 )
 
@@ -242,7 +248,9 @@ def reminder_for_checkout():
                 shift_details.get("end_datetime"), "yyyy-MM-dd HH:mm:ss"
             )
             diff_minutes = time_diff_in_minutes(now_str, end_str)
-            if diff_minutes > flt(ess_notification_settings.get("check_out_reminder_after")):
+            if diff_minutes > flt(
+                ess_notification_settings.get("check_out_reminder_after")
+            ):
                 logs_employee = frappe.db.sql(
                     """
 					SELECT DISTINCT employee
@@ -254,11 +262,15 @@ def reminder_for_checkout():
                     as_dict=True,
                 )
                 checkedout_employees = [row.employee for row in logs_employee]
-                employees = get_assigned_employees(shift.name, today(), checkedout_employees)
+                employees = get_assigned_employees(
+                    shift.name, today(), checkedout_employees
+                )
 
                 employees_to_skip = (
                     get_employees_to_skip([row.employee for row in employees])
-                    if cint(ess_notification_settings.exclude_employees_on_holiday_or_leave)
+                    if cint(
+                        ess_notification_settings.exclude_employees_on_holiday_or_leave
+                    )
                     else set()
                 )
 

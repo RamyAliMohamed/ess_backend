@@ -287,7 +287,9 @@ def get_attendance_details_dashboard():
         if not emp_data:
             return gen_response(404, "Employee not found")
         today_date = getdate(today())
-        summary = _get_attendance_summary(emp_data["name"], today_date.year, today_date.month)
+        summary = _get_attendance_summary(
+            emp_data["name"], today_date.year, today_date.month
+        )
         return gen_response(200, "Attendance data get successfully", summary)
     except Exception as e:
         return exception_handler(e)

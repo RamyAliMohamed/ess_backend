@@ -11,17 +11,36 @@ from frappe.utils import cint
 # Field types that cannot be rendered as a simple key-value row in the mobile app.
 _EXCLUDE_FIELD_TYPES = {
     # Structural / layout
-    "Section Break", "Column Break", "Tab Break", "Fold",
+    "Section Break",
+    "Column Break",
+    "Tab Break",
+    "Fold",
     # UI-only
-    "HTML", "HTML Editor", "Markdown Editor", "Heading", "Button",
+    "HTML",
+    "HTML Editor",
+    "Markdown Editor",
+    "Heading",
+    "Button",
     # Child tables
-    "Table", "Table MultiSelect", "Table Break",
+    "Table",
+    "Table MultiSelect",
+    "Table Break",
     # Long-form / markup content
-    "Long Text", "Text Editor", "Code",
+    "Long Text",
+    "Text Editor",
+    "Code",
     # Binary / file
-    "Password", "Attach", "Attach Image", "Signature",
+    "Password",
+    "Attach",
+    "Attach Image",
+    "Signature",
     # Special / non-text
-    "Geolocation", "Color", "Rating", "Duration", "Barcode", "JSON",
+    "Geolocation",
+    "Color",
+    "Rating",
+    "Duration",
+    "Barcode",
+    "JSON",
 }
 
 
@@ -58,48 +77,88 @@ class ESSWorkflowSettings(Document):
 # stays thin and admins can tweak presentation without touching API code.
 
 FLUTTER_TYPE_MAP = {
-    "Data": "text", "Small Text": "text", "Text": "text",
-    "Long Text": "text", "Text Editor": "text", "Read Only": "text",
-    "Code": "text", "Password": "text", "Select": "text",
-    "Date": "date", "Datetime": "datetime", "Time": "time",
-    "Currency": "currency", "Float": "decimal", "Int": "integer",
-    "Percent": "percent", "Check": "boolean",
-    "Link": "link", "Dynamic Link": "link",
-    "Color": "color", "Rating": "rating", "Duration": "duration",
+    "Data": "text",
+    "Small Text": "text",
+    "Text": "text",
+    "Long Text": "text",
+    "Text Editor": "text",
+    "Read Only": "text",
+    "Code": "text",
+    "Password": "text",
+    "Select": "text",
+    "Date": "date",
+    "Datetime": "datetime",
+    "Time": "time",
+    "Currency": "currency",
+    "Float": "decimal",
+    "Int": "integer",
+    "Percent": "percent",
+    "Check": "boolean",
+    "Link": "link",
+    "Dynamic Link": "link",
+    "Color": "color",
+    "Rating": "rating",
+    "Duration": "duration",
 }
 
 BADGE_COLORS = {
-    "draft":              {"bg_color": "#F3F4F6", "text_color": "#6B7280"},
-    "open":               {"bg_color": "#EDE9FE", "text_color": "#5B21B6"},
-    "pending":            {"bg_color": "#FEF3C7", "text_color": "#92400E"},
-    "pending approval":   {"bg_color": "#FEF3C7", "text_color": "#92400E"},
-    "pending review":     {"bg_color": "#FEF3C7", "text_color": "#92400E"},
-    "approved":           {"bg_color": "#D1FAE5", "text_color": "#065F46"},
-    "submitted":          {"bg_color": "#D1FAE5", "text_color": "#065F46"},
-    "completed":          {"bg_color": "#DBEAFE", "text_color": "#1E40AF"},
-    "closed":             {"bg_color": "#DBEAFE", "text_color": "#1E40AF"},
-    "rejected":           {"bg_color": "#FEE2E2", "text_color": "#991B1B"},
-    "cancelled":          {"bg_color": "#FEE2E2", "text_color": "#991B1B"},
-    "on hold":            {"bg_color": "#F3F4F6", "text_color": "#6B7280"},
+    "draft": {"bg_color": "#F3F4F6", "text_color": "#6B7280"},
+    "open": {"bg_color": "#EDE9FE", "text_color": "#5B21B6"},
+    "pending": {"bg_color": "#FEF3C7", "text_color": "#92400E"},
+    "pending approval": {"bg_color": "#FEF3C7", "text_color": "#92400E"},
+    "pending review": {"bg_color": "#FEF3C7", "text_color": "#92400E"},
+    "approved": {"bg_color": "#D1FAE5", "text_color": "#065F46"},
+    "submitted": {"bg_color": "#D1FAE5", "text_color": "#065F46"},
+    "completed": {"bg_color": "#DBEAFE", "text_color": "#1E40AF"},
+    "closed": {"bg_color": "#DBEAFE", "text_color": "#1E40AF"},
+    "rejected": {"bg_color": "#FEE2E2", "text_color": "#991B1B"},
+    "cancelled": {"bg_color": "#FEE2E2", "text_color": "#991B1B"},
+    "on hold": {"bg_color": "#F3F4F6", "text_color": "#6B7280"},
 }
 DEFAULT_BADGE = {"bg_color": "#F3F4F6", "text_color": "#6B7280"}
 
 ACTION_STYLES = {
-    "approve":             {"style": "success",   "bg_color": "#22C55E", "text_color": "#FFFFFF"},
-    "approved":            {"style": "success",   "bg_color": "#22C55E", "text_color": "#FFFFFF"},
-    "reject":              {"style": "danger",    "bg_color": "#EF4444", "text_color": "#FFFFFF"},
-    "rejected":            {"style": "danger",    "bg_color": "#EF4444", "text_color": "#FFFFFF"},
-    "cancel":              {"style": "danger",    "bg_color": "#EF4444", "text_color": "#FFFFFF"},
-    "submit for approval": {"style": "primary",   "bg_color": "#3B82F6", "text_color": "#FFFFFF"},
-    "resubmit":            {"style": "warning",   "bg_color": "#F59E0B", "text_color": "#FFFFFF"},
-    "revise":              {"style": "warning",   "bg_color": "#F59E0B", "text_color": "#FFFFFF"},
+    "approve": {"style": "success", "bg_color": "#22C55E", "text_color": "#FFFFFF"},
+    "approved": {"style": "success", "bg_color": "#22C55E", "text_color": "#FFFFFF"},
+    "reject": {"style": "danger", "bg_color": "#EF4444", "text_color": "#FFFFFF"},
+    "rejected": {"style": "danger", "bg_color": "#EF4444", "text_color": "#FFFFFF"},
+    "cancel": {"style": "danger", "bg_color": "#EF4444", "text_color": "#FFFFFF"},
+    "submit for approval": {
+        "style": "primary",
+        "bg_color": "#3B82F6",
+        "text_color": "#FFFFFF",
+    },
+    "resubmit": {"style": "warning", "bg_color": "#F59E0B", "text_color": "#FFFFFF"},
+    "revise": {"style": "warning", "bg_color": "#F59E0B", "text_color": "#FFFFFF"},
 }
-DEFAULT_ACTION_STYLE = {"style": "secondary", "bg_color": "#6B7280", "text_color": "#FFFFFF"}
+DEFAULT_ACTION_STYLE = {
+    "style": "secondary",
+    "bg_color": "#6B7280",
+    "text_color": "#FFFFFF",
+}
 
 _STANDARD_FIELDS = [
-    {"fieldname": "name",           "label": "Document No",   "fieldtype": "Data",     "is_badge": 0, "slot": "id"},
-    {"fieldname": "workflow_state", "label": "Status",        "fieldtype": "Data",     "is_badge": 1, "slot": "status"},
-    {"fieldname": "modified",       "label": "Last Modified", "fieldtype": "Datetime", "is_badge": 0, "slot": "footer"},
+    {
+        "fieldname": "name",
+        "label": "Document No",
+        "fieldtype": "Data",
+        "is_badge": 0,
+        "slot": "id",
+    },
+    {
+        "fieldname": "workflow_state",
+        "label": "Status",
+        "fieldtype": "Data",
+        "is_badge": 1,
+        "slot": "status",
+    },
+    {
+        "fieldname": "modified",
+        "label": "Last Modified",
+        "fieldtype": "Datetime",
+        "is_badge": 0,
+        "slot": "footer",
+    },
 ]
 
 
@@ -186,9 +245,27 @@ def get_doctype_fields(doctype):
 
     # Always lead with the standard fields the mobile side always needs
     standard = [
-        {"fieldname": "name",           "label": "Document No",  "fieldtype": "Data",     "in_list_view": 0, "reqd": 0},
-        {"fieldname": "workflow_state", "label": "Status",        "fieldtype": "Data",     "in_list_view": 0, "reqd": 0},
-        {"fieldname": "modified",       "label": "Last Modified", "fieldtype": "Datetime", "in_list_view": 0, "reqd": 0},
+        {
+            "fieldname": "name",
+            "label": "Document No",
+            "fieldtype": "Data",
+            "in_list_view": 0,
+            "reqd": 0,
+        },
+        {
+            "fieldname": "workflow_state",
+            "label": "Status",
+            "fieldtype": "Data",
+            "in_list_view": 0,
+            "reqd": 0,
+        },
+        {
+            "fieldname": "modified",
+            "label": "Last Modified",
+            "fieldtype": "Datetime",
+            "in_list_view": 0,
+            "reqd": 0,
+        },
     ]
     seen = {f["fieldname"] for f in standard}
     fields.extend(standard)
@@ -198,13 +275,15 @@ def get_doctype_fields(doctype):
             continue
         if not f.fieldname or f.fieldname in seen or f.hidden:
             continue
-        fields.append({
-            "fieldname":   f.fieldname,
-            "label":       f.label or f.fieldname,
-            "fieldtype":   f.fieldtype,
-            "in_list_view": cint(f.in_list_view),
-            "reqd":        cint(f.reqd),
-        })
+        fields.append(
+            {
+                "fieldname": f.fieldname,
+                "label": f.label or f.fieldname,
+                "fieldtype": f.fieldtype,
+                "in_list_view": cint(f.in_list_view),
+                "reqd": cint(f.reqd),
+            }
+        )
         seen.add(f.fieldname)
 
     return fields
@@ -238,19 +317,29 @@ def fetch_all_workflow_documents():
             if f.fieldtype in _EXCLUDE_FIELD_TYPES or f.hidden or not f.fieldname:
                 continue
             if f.in_list_view:
-                list_fields.append({
-                    "fieldname": f.fieldname,
-                    "label":     f.label or f.fieldname,
-                    "fieldtype": f.fieldtype,
-                    "is_badge":  0,
-                    "slot":      "id" if f.fieldname == "name" else "body",
-                })
+                list_fields.append(
+                    {
+                        "fieldname": f.fieldname,
+                        "label": f.label or f.fieldname,
+                        "fieldtype": f.fieldtype,
+                        "is_badge": 0,
+                        "slot": "id" if f.fieldname == "name" else "body",
+                    }
+                )
 
         # Remove workflow_state from in_list_view set so we can pin it at the end
         list_fields = [f for f in list_fields if f["fieldname"] != "workflow_state"]
         # Cap at 5 to always leave the last slot for workflow_state
         list_fields = list_fields[:5]
-        list_fields.append({"fieldname": "workflow_state", "label": "Status", "fieldtype": "Data", "is_badge": 1, "slot": "status"})
+        list_fields.append(
+            {
+                "fieldname": "workflow_state",
+                "label": "Status",
+                "fieldtype": "Data",
+                "is_badge": 1,
+                "slot": "status",
+            }
+        )
 
         # ── Detail view: mandatory fields grouped under "Overview" ───────────
         detail_fields = []
@@ -258,30 +347,50 @@ def fetch_all_workflow_documents():
             if f.fieldtype in _EXCLUDE_FIELD_TYPES or f.hidden or not f.fieldname:
                 continue
             if f.reqd:
-                detail_fields.append({
-                    "fieldname": f.fieldname,
-                    "label":     f.label or f.fieldname,
-                    "fieldtype": f.fieldtype,
-                    "is_badge":  0,
-                })
+                detail_fields.append(
+                    {
+                        "fieldname": f.fieldname,
+                        "label": f.label or f.fieldname,
+                        "fieldtype": f.fieldtype,
+                        "is_badge": 0,
+                    }
+                )
 
         # Always prepend name + workflow_state if not already present
         existing_names = {f["fieldname"] for f in detail_fields}
         prefix = []
         if "name" not in existing_names:
-            prefix.append({"fieldname": "name", "label": "Document No", "fieldtype": "Data", "is_badge": 0})
+            prefix.append(
+                {
+                    "fieldname": "name",
+                    "label": "Document No",
+                    "fieldtype": "Data",
+                    "is_badge": 0,
+                }
+            )
         if "workflow_state" not in existing_names:
-            prefix.append({"fieldname": "workflow_state", "label": "Status", "fieldtype": "Data", "is_badge": 1})
+            prefix.append(
+                {
+                    "fieldname": "workflow_state",
+                    "label": "Status",
+                    "fieldtype": "Data",
+                    "is_badge": 1,
+                }
+            )
         else:
             for f in detail_fields:
                 if f["fieldname"] == "workflow_state":
                     f["is_badge"] = 1
         detail_fields = prefix + detail_fields
 
-        result.append({
-            "document_type":      doctype,
-            "list_view_config":   json.dumps({"fields": list_fields}),
-            "detail_view_config": json.dumps({"sections": [{"label": "Overview", "fields": detail_fields}]}),
-        })
+        result.append(
+            {
+                "document_type": doctype,
+                "list_view_config": json.dumps({"fields": list_fields}),
+                "detail_view_config": json.dumps(
+                    {"sections": [{"label": "Overview", "fields": detail_fields}]}
+                ),
+            }
+        )
 
     return result

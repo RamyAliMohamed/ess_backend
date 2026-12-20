@@ -33,12 +33,16 @@ def upload_documents():
             is_private = frappe.form_dict.get("is_private", "1")
             file_doc.is_private = int(is_private)
             file_doc.save(ignore_permissions=True)
-            return gen_response(200, "File uploaded successfully.", {
-                "name": file_doc.name,
-                "file_url": file_doc.file_url,
-                "file_name": file_doc.file_name,
-                "is_private": file_doc.is_private,
-            })
+            return gen_response(
+                200,
+                "File uploaded successfully.",
+                {
+                    "name": file_doc.name,
+                    "file_url": file_doc.file_url,
+                    "file_name": file_doc.file_name,
+                    "is_private": file_doc.is_private,
+                },
+            )
         else:
             return gen_response(500, "Please upload a file for attachment.")
     except Exception as e:
@@ -128,7 +132,9 @@ def attach_document_image(document_type, document_name):
         # Verify the document belongs to the current user's employee
         emp_data = get_employee_by_user(frappe.session.user)
         if doc.get(employee_field) != emp_data.get("name"):
-            return gen_response(403, "You don't have permission to attach image to this document")
+            return gen_response(
+                403, "You don't have permission to attach image to this document"
+            )
 
         # Check if file is in request
         if "file" not in frappe.request.files:
@@ -137,7 +143,9 @@ def attach_document_image(document_type, document_name):
         # Delete old image if exists
         old_file_url = doc.get(image_field)
         if old_file_url:
-            old_file_doc = frappe.db.get_value("File", {"file_url": old_file_url}, "name")
+            old_file_doc = frappe.db.get_value(
+                "File", {"file_url": old_file_url}, "name"
+            )
             if old_file_doc:
                 frappe.delete_doc("File", old_file_doc, ignore_permissions=True)
 

@@ -2,7 +2,7 @@ import json
 
 import frappe
 from frappe.model.workflow import get_transitions, get_workflow_name
-from frappe.utils import fmt_money,cint
+from frappe.utils import fmt_money, cint
 
 from employee_self_service.mobile.v1.api_utils import (
     check_workflow_exists,
@@ -27,7 +27,7 @@ def get_workflow(doctype: str) -> dict:
 @ess_validate(methods=["GET"])
 def get_team_leave_application(start=0, page_length=20):
     try:
-        frappe.log_error(title="Team Leave Application API Called",message="Called")
+        frappe.log_error(title="Team Leave Application API Called", message="Called")
         workflow = check_workflow_exists("Leave Application")
         emp_data = get_employee_by_user(frappe.session.user)
 
@@ -41,7 +41,7 @@ def get_team_leave_application(start=0, page_length=20):
                     ["leave_approver", "=", frappe.session.user],
                 ]
             )
-            frappe.log_error(title="filters",message=filters)
+            frappe.log_error(title="filters", message=filters)
             leave_applications = frappe.get_list(
                 "Leave Application",
                 filters=filters,
@@ -63,7 +63,7 @@ def get_team_leave_application(start=0, page_length=20):
             )
             # Add workflow_active field to each result
             for app in leave_applications:
-                app['workflow_active'] = "0"
+                app["workflow_active"] = "0"
             return gen_response(
                 200, "Leave Application Get Successfully", leave_applications
             )
@@ -91,7 +91,7 @@ def get_team_leave_application(start=0, page_length=20):
         actual_leave_applications = []
         for doc in leave_applications:
             # Add workflow_active field
-            doc['workflow_active'] = "1"
+            doc["workflow_active"] = "1"
             if doc.get("status"):
                 transitions = get_transitions(
                     frappe.get_doc("Leave Application", doc["name"])
@@ -122,7 +122,7 @@ def get_team_expenses(start=0, page_length=20):
             # Use raw SQL for aggregate query with GROUP BY
             claims = frappe.db.sql(
                 """
-                SELECT 
+                SELECT
                     `tabExpense Claim`.name,
                     `tabExpense Claim`.employee,
                     `tabExpense Claim`.employee_name,
@@ -166,7 +166,7 @@ def get_team_expenses(start=0, page_length=20):
         # Workflow is enabled - use raw SQL for aggregate query with GROUP BY
         claims = frappe.db.sql(
             """
-            SELECT 
+            SELECT
                 `tabExpense Claim`.name,
                 `tabExpense Claim`.employee,
                 `tabExpense Claim`.employee_name,

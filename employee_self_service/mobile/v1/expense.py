@@ -49,7 +49,7 @@ def get_expense_claims():
             fields=fields,
             filters=filters,
             order_by="`tabExpense Claim`.posting_date desc",
-            group_by="`tabExpense Claim`.name"
+            group_by="`tabExpense Claim`.name",
         )
         expense_data = {}
         for expense in claims:
@@ -102,7 +102,7 @@ def get_expense_claims_list():
             fields=fields,
             filters=filters,
             order_by="`tabExpense Claim`.posting_date desc",
-            group_by="`tabExpense Claim`.name"
+            group_by="`tabExpense Claim`.name",
         )
         expense_data = {"pending": [], "other": []}
         for expense in claims:
@@ -209,7 +209,7 @@ def apply_expense(**data):
             company=emp_data.get("company"),
             payable_account=payable_account,
             items=frappe.form_dict.items,
-            exchange_rate = 1
+            exchange_rate=1,
         )
         expense_doc.update(data)
         expense_doc.insert()

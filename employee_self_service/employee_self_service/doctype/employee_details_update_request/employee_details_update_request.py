@@ -11,7 +11,9 @@ class EmployeeDetailsUpdateRequest(Document):
     def on_submit(self):
         if self.status in ["Pending", "Cancelled"]:
             frappe.throw(
-                _("Only Employee Details Update Requests with status 'Approved' or 'Rejected' can be submitted")
+                _(
+                    "Only Employee Details Update Requests with status 'Approved' or 'Rejected' can be submitted"
+                )
             )
 
         if self.status == "Approved" and not self.is_applied:
@@ -45,11 +47,14 @@ class EmployeeDetailsUpdateRequest(Document):
             emp_doc.set("education", [])
 
             for row in education:
-                emp_doc.append("education", {
-                    "school_univ": row.get("school_univ"),
-                    "qualification": row.get("qualification"),
-                    "level": row.get("level"),
-                    "year_of_passing": row.get("year_of_passing"),
-                })
+                emp_doc.append(
+                    "education",
+                    {
+                        "school_univ": row.get("school_univ"),
+                        "qualification": row.get("qualification"),
+                        "level": row.get("level"),
+                        "year_of_passing": row.get("year_of_passing"),
+                    },
+                )
 
         emp_doc.save()
