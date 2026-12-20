@@ -18,5 +18,18 @@ frappe.ui.form.on('Employee Self Service Settings', {
 				}
 			};
 		})
+	},
+	refresh: function (frm) {
+		if (frm.doc.enable_push_notification) {
+			frm.add_custom_button(__("Send Test Push Notification"), function () {
+				frappe.call({
+					method: "employee_self_service.push.send_test_notification",
+					freeze: true,
+					callback: function (r) {
+						if (r.message) frappe.msgprint(r.message);
+					}
+				});
+			});
+		}
 	}
 });

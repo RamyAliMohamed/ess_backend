@@ -44,5 +44,22 @@ git checkout -B onesystem-v16 onesystem/onesystem-v16
 cd ../.. && bench --site your-site migrate && bench build --app employee_self_service && bench restart
 ```
 
+## Push notifications (Firebase)
+Every ESS Notification Log (leave, expense, task, attendance request, shift
+request, check-in reminders, birthdays...) is also pushed to the employee's
+phone through Firebase Cloud Messaging HTTP v1. The app sends its FCM token to
+`employee_device_info` after login.
+
+1. Install the new Python dependency: `bench pip install google-auth`
+   (or `bench setup requirements`), then `bench --site your-site migrate`.
+2. Firebase console > Project settings > Service accounts > Generate new private key.
+3. Employee Self Service Settings > Push Notifications: tick **Enable Push
+   Notification** and paste the whole JSON file into **Firebase Service
+   Account JSON**. Also tick **Enable ESS Notification**.
+4. Log in to the app with your user, then press **Send Test Push Notification**.
+
+Each ESS Notification Log shows Push Status (Sent / Failed / Skipped) and the
+FCM response. Dead device tokens are removed automatically.
+
 ## License
 GPL-3.0, see `license.txt`.

@@ -53,6 +53,10 @@
   "section_break_npr4y",
   "version",
   "update_version_forcefully",
+  "push_notification_section",
+  "enable_push_notification",
+  "column_break_push",
+  "firebase_service_account",
   "section_break_8pigx",
   "ess_language"
  ],
@@ -338,13 +342,37 @@
    "fieldname": "allow_user_to_add_discount",
    "fieldtype": "Check",
    "label": "Allow User to Add Discount"
+  },
+  {
+   "fieldname": "push_notification_section",
+   "fieldtype": "Section Break",
+   "label": "Push Notifications (Firebase)"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_push_notification",
+   "fieldtype": "Check",
+   "label": "Enable Push Notification",
+   "description": "Send every ESS notification to the employee's phone through Firebase Cloud Messaging."
+  },
+  {
+   "fieldname": "column_break_push",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "firebase_service_account",
+   "fieldtype": "Password",
+   "label": "Firebase Service Account JSON",
+   "description": "Firebase console > Project settings > Service accounts > Generate new private key. Paste the whole JSON file content here.",
+   "depends_on": "enable_push_notification",
+   "mandatory_depends_on": "enable_push_notification"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-05-27 11:53:27.263168",
+ "modified": "2026-12-20 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Employee Self Service",
  "name": "Employee Self Service Settings",

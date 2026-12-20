@@ -5,130 +5,56 @@ import json
 
 import frappe
 from frappe.model.document import Document
-from pyfcm import FCMNotification
+
+from employee_self_service.push import is_push_enabled, send_to_token
 
 
 class PushNotification(Document):
+    """Manual push from the Desk: one user, a list of users, or everyone.
+
+    One System: sent through FCM HTTP v1 (see employee_self_service/push.py)
+    instead of pyfcm and the shut-down legacy server key API.
+    """
+
     def after_insert(self):
-        server_key = frappe.db.get_single_value(
-            "Employee Self Service Settings", "firebase_server_key"
-        )
-        if not server_key:
+        if not is_push_enabled():
             return
-        if self.send_for == "Single User":
-            token = frappe.db.get_value(
-                "Employee Device Info",
-                filters={"user": self.user},
-                fieldname="token",
+        frappe.enqueue(
+            "employee_self_service.employee_self_service.doctype.push_notification.push_notification.deliver",
+            name=self.name,
+            queue="short",
+            enqueue_after_commit=True,
+        )
+
+
+def _tokens_for(doc):
+    filters = [["token", "is", "set"]]
+    if doc.send_for == "Single User":
+        filters.append(["user", "=", doc.user])
+    elif doc.send_for == "Multiple User":
+        filters.append(["user", "in", [nu.user for nu in doc.users] or [""]])
+    elif doc.send_for != "All User":
+        return []
+    return frappe.get_all(
+        "Employee Device Info", filters=filters, fields=["user", "token"]
+    )
+
+
+def deliver(name):
+    doc = frappe.get_doc("Push Notification", name)
+    results = []
+    for row in _tokens_for(doc):
+        try:
+            ok, response = send_to_token(
+                row.token,
+                doc.title,
+                doc.message,
+                {"notification_type": doc.notification_type, "push_notification": doc.name},
             )
-            if token:
-                self.response = json.dumps(
-                    send_single_notification(
-                        token,
-                        self.title,
-                        self.message,
-                        self.user,
-                        self.notification_type,
-                    )
-                )
-                self.save()
-
-        elif self.send_for == "Multiple User":
-            users = [nu.user for nu in self.users]
-            registration_ids = frappe.db.get_list(
-                "Employee Device Info",
-                filters=[
-                    ["Employee Device Info", "user", "in", users],
-                    ["Employee Device Info", "token", "is", "set"],
-                ],
-                fields=["token"],
-            )
-            if registration_ids:
-                registration_ids = [token["token"] for token in registration_ids]
-                self.response = json.dumps(
-                    send_multiple_notification(
-                        registration_ids,
-                        users,
-                        self.title,
-                        self.message,
-                        self.notification_type,
-                    )
-                )
-                self.save()
-        elif self.send_for == "All User":
-            registration_ids = frappe.db.get_list(
-                "Employee Device Info",
-                filters=[["Employee Device Info", "token", "is", "set"]],
-                fields=["token"],
-            )
-            if registration_ids:
-                registration_ids = [token["token"] for token in registration_ids]
-                self.response = json.dumps(
-                    send_multiple_notification(
-                        registration_ids,
-                        self.title,
-                        self.message,
-                        self.notification_type,
-                    )
-                )
-                self.save()
-
-
-@frappe.whitelist()
-def send_single_notification(
-    registration_id,
-    title=None,
-    message=None,
-    user=None,
-    notification_type=None,
-):
-    server_key = frappe.db.get_single_value(
-        "Employee Self Service Settings", "firebase_server_key"
-    )
-
-    push_service = FCMNotification(api_key=server_key)
-    # push_service = FCMNotification(
-    #     api_key="AAAAPcJ19TQ:APA91bH0IMYIyGdAAhH0SCEoXHr1gS4jjeaZgCsIcjr5uF5adQqiPG-QARbOx6XS4XOB3W3Km65xJUBo1W6jg8uLYcuHKSMcu-U7QurQLuEEOXHAu9eH9eLYg0RDtNOqYwEAIoOwBHqF"
-    # )
-
-    registration_id = registration_id
-    message_title = title
-    message_body = message
-
-    data_message = {
-        "notification_type": notification_type,
-    }
-
-    return push_service.notify_single_device(
-        registration_id=registration_id,
-        message_title=message_title,
-        message_body=message_body,
-        data_message=data_message,
-    )
-
-
-@frappe.whitelist()
-def send_multiple_notification(
-    registration_ids, users=None, title=None, message=None, notification_type=None
-):
-    server_key = frappe.db.get_single_value(
-        "Employee Self Service Settings", "firebase_server_key"
-    )
-    push_service = FCMNotification(api_key=server_key)
-    # push_service = FCMNotification(
-    #     api_key="AAAAPcJ19TQ:APA91bH0IMYIyGdAAhH0SCEoXHr1gS4jjeaZgCsIcjr5uF5adQqiPG-QARbOx6XS4XOB3W3Km65xJUBo1W6jg8uLYcuHKSMcu-U7QurQLuEEOXHAu9eH9eLYg0RDtNOqYwEAIoOwBHqF"
-    # )
-
-    registration_ids = registration_ids
-    message_title = title
-    message_body = message
-    data_message = {"notification_type": notification_type}
-    return push_service.notify_multiple_devices(
-        registration_ids=registration_ids,
-        message_title=message_title,
-        message_body=message_body,
-        data_message=data_message,
-    )
+        except Exception:
+            ok, response = False, frappe.get_traceback()
+        results.append({"user": row.user, "ok": ok, "response": response[:500]})
+    doc.db_set("response", json.dumps(results, indent=1), update_modified=False)
 
 
 def create_push_notification(title, message, send_for, notification_type, user=None):

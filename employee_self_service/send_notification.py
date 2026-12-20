@@ -9,7 +9,7 @@ event_mapping = {
     "after_insert": "New",
     "on_update": "Save",
     "on_submit": "Submit",
-    "before_cancel": "Cancel",
+    # before_cancel is not mapped: it would send every Cancel notification twice
     "after_cancel": "Cancel",
     "days_after": "Days After",
     "days_before": "Days Before",
@@ -79,6 +79,20 @@ def get_user_tokens(notification_id, doc):
                 employee_user = frappe.db.get_value("Employee", employee_id, "user_id")
                 if employee_user:
                     user_emails.add(employee_user)
+
+        # Employee's manager (Reports To), e.g. for Attendance Request which
+        # has no approver field
+        if cint(recipient.get("send_to_reports_to")) == 1:
+            employee_id = doc.get(recipient.get("receiver_by_employee_field") or "employee")
+            reports_to = (
+                frappe.db.get_value("Employee", employee_id, "reports_to")
+                if employee_id
+                else None
+            )
+            if reports_to:
+                manager_user = frappe.db.get_value("Employee", reports_to, "user_id")
+                if manager_user:
+                    user_emails.add(manager_user)
 
         # Include all assignees if specified
         if cint(recipient.get("send_to_all_assignees")) == 1:
