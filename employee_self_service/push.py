@@ -22,6 +22,7 @@ FCM_URL = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
 TOKEN_CACHE_KEY = "ess_fcm_access_token"
 ANDROID_CHANNEL_ID = "ess_default"
 
+
 def is_push_enabled():
     return cint(frappe.db.get_single_value(SETTINGS, "enable_push_notification"))
 
@@ -36,7 +37,9 @@ def _get_service_account():
     except ValueError:
         frappe.throw(_("Firebase Service Account is not valid JSON."))
     if not info.get("project_id") or not info.get("private_key"):
-        frappe.throw(_("Firebase Service Account JSON is missing project_id or private_key."))
+        frappe.throw(
+            _("Firebase Service Account JSON is missing project_id or private_key.")
+        )
     return info
 
 
@@ -131,9 +134,10 @@ def _is_dead_token(res):
     # dead token when FCM says the registration token is the problem.
     if "UNREGISTERED" in codes:
         return True
-    return "INVALID_ARGUMENT" in codes and "registration token" in (
-        err.get("message") or ""
-    ).lower()
+    return (
+        "INVALID_ARGUMENT" in codes
+        and "registration token" in (err.get("message") or "").lower()
+    )
 
 
 def _clear_token(token):

@@ -49,7 +49,10 @@ def deliver(name):
                 row.token,
                 doc.title,
                 doc.message,
-                {"notification_type": doc.notification_type, "push_notification": doc.name},
+                {
+                    "notification_type": doc.notification_type,
+                    "push_notification": doc.name,
+                },
             )
         except Exception:
             ok, response = False, frappe.get_traceback()

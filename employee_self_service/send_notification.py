@@ -83,7 +83,9 @@ def get_user_tokens(notification_id, doc):
         # Employee's manager (Reports To), e.g. for Attendance Request which
         # has no approver field
         if cint(recipient.get("send_to_reports_to")) == 1:
-            employee_id = doc.get(recipient.get("receiver_by_employee_field") or "employee")
+            employee_id = doc.get(
+                recipient.get("receiver_by_employee_field") or "employee"
+            )
             reports_to = (
                 frappe.db.get_value("Employee", employee_id, "reports_to")
                 if employee_id
