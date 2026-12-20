@@ -9,14 +9,10 @@ from frappe.desk.form import assign_to
 from frappe.handler import upload_file
 from frappe.utils import cint
 
+
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
-def assign_document(
-    doctype,
-    docname,
-    users,
-    description=None
-):
+def assign_document(doctype, docname, users, description=None):
     try:
         if not frappe.db.exists(doctype, docname):
             return gen_response(404, "Document not found")
@@ -26,33 +22,25 @@ def assign_document(
                 assign_to=users,
                 doctype=doctype,
                 name=docname,
-                description=description or "Assigned From Mobile App"
+                description=description or "Assigned From Mobile App",
             )
         )
-        return gen_response(
-            200,
-            "Assignment completed successfully"
-        )
+        return gen_response(200, "Assignment completed successfully")
     except Exception as e:
         return exception_handler(e)
-    
+
+
 @frappe.whitelist()
 @ess_validate(methods=["GET"])
 def get_assignments(doctype, docname):
     try:
-        assignments = assign_to.get({
-            "doctype": doctype,
-            "name": docname
-        })
+        assignments = assign_to.get({"doctype": doctype, "name": docname})
 
         if not assignments:
             return gen_response(
                 200,
                 "Assignments fetched successfully",
-                {
-                    "total_assignments": 0,
-                    "assignments": []
-                }
+                {"total_assignments": 0, "assignments": []},
             )
 
         users = [d.owner for d in assignments if d.owner]
@@ -60,13 +48,10 @@ def get_assignments(doctype, docname):
         user_details = frappe.get_all(
             "User",
             filters={"name": ["in", users]},
-            fields=["name", "full_name", "user_image"]
+            fields=["name", "full_name", "user_image"],
         )
 
-        user_map = {
-            user.name: user
-            for user in user_details
-        }
+        user_map = {user.name: user for user in user_details}
 
         for row in assignments:
             user = user_map.get(row.owner)
@@ -77,53 +62,32 @@ def get_assignments(doctype, docname):
         return gen_response(
             200,
             "Assignments fetched successfully",
-            {
-                "total_assignments": len(assignments),
-                "assignments": assignments
-            }
+            {"total_assignments": len(assignments), "assignments": assignments},
         )
 
     except Exception as e:
         return exception_handler(e)
-    
+
+
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
-def remove_assignment(
-    doctype,
-    docname,
-    user
-):
+def remove_assignment(doctype, docname, user):
     try:
-        assign_to.remove(
-            doctype=doctype,
-            name=docname,
-            assign_to=user
-        )
-        return gen_response(
-            200,
-            "Assignment removed successfully"
-        )
+        assign_to.remove(doctype=doctype, name=docname, assign_to=user)
+        return gen_response(200, "Assignment removed successfully")
     except Exception as e:
         return exception_handler(e)
-    
+
+
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
-def clear_assignments(
-    doctype,
-    docname
-):
+def clear_assignments(doctype, docname):
     try:
-        assign_to.clear(
-            doctype,
-            docname
-        )
-        return gen_response(
-            200,
-            "All assignments cleared successfully"
-        )
+        assign_to.clear(doctype, docname)
+        return gen_response(200, "All assignments cleared successfully")
     except Exception as e:
         return exception_handler(e)
-    
+
 
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
@@ -145,11 +109,13 @@ def upload_documents():
 
         file_doc = upload_file()
 
-        file_doc.update({
-            "attached_to_doctype": reference_doctype,
-            "attached_to_name": reference_docname,
-            "is_private": cint(form_dict.get("is_private", 1))
-        })
+        file_doc.update(
+            {
+                "attached_to_doctype": reference_doctype,
+                "attached_to_name": reference_docname,
+                "is_private": cint(form_dict.get("is_private", 1)),
+            }
+        )
 
         file_doc.save()
 
@@ -161,7 +127,7 @@ def upload_documents():
                 "file_url": file_doc.file_url,
                 "file_name": file_doc.file_name,
                 "is_private": file_doc.is_private,
-            }
+            },
         )
 
     except frappe.PermissionError:
@@ -169,20 +135,21 @@ def upload_documents():
     except Exception as e:
         return exception_handler(e)
 
+
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
 def delete_file(file_name):
     try:
         if not file_name:
             return gen_response(500, "Please provide the file name.")
-        
+
         if not frappe.db.exists("File", file_name):
             return gen_response(404, "File not found.")
-        
+
         frappe.delete_doc("File", file_name)
 
         return gen_response(200, "File deleted successfully.")
-    
+
     except frappe.PermissionError:
         return gen_response(403, "Not permitted to delete this file.")
     except Exception as e:
@@ -195,10 +162,10 @@ def get_attachments(reference_doctype, reference_name):
     try:
         if not reference_doctype:
             return gen_response(500, "Please provide a reference document type.")
-        
+
         if not reference_name:
             return gen_response(500, "Please provide a reference document name.")
-        
+
         files = frappe.get_all(
             "File",
             filters={
@@ -209,15 +176,16 @@ def get_attachments(reference_doctype, reference_name):
         )
 
         return gen_response(200, "Attachments fetched successfully.", files)
-    
+
     except frappe.PermissionError:
         return gen_response(403, "Not permitted to view attachments.")
     except Exception as e:
         return exception_handler(e)
 
+
 @frappe.whitelist()
 @ess_validate(methods=["GET"])
-def get_option_list(doctype,field_name):
+def get_option_list(doctype, field_name):
     try:
         meta = frappe.get_meta(doctype)
         status_field_meta = meta.get_field(field_name)
@@ -248,14 +216,21 @@ def get_sort_option_list(doctype):
 
         options = [
             {"fieldname": "modified", "label": "Last Updated On"},
-            {"fieldname": "name",     "label": "ID"},
+            {"fieldname": "name", "label": "ID"},
             {"fieldname": "creation", "label": "Created On"},
         ]
 
         layout_fieldtypes = {
-            "Section Break", "Column Break", "Tab Break",
-            "HTML", "Table", "Table MultiSelect",
-            "Button", "Image", "Fold", "Heading",
+            "Section Break",
+            "Column Break",
+            "Tab Break",
+            "HTML",
+            "Table",
+            "Table MultiSelect",
+            "Button",
+            "Image",
+            "Fold",
+            "Heading",
         }
 
         for df in meta.fields:
@@ -266,6 +241,7 @@ def get_sort_option_list(doctype):
 
     except Exception as e:
         return exception_handler(e)
+
 
 @frappe.whitelist()
 @ess_validate(methods=["GET"])
@@ -296,10 +272,6 @@ def get_link_option_list(
         )
 
     except frappe.PermissionError:
-        return gen_response(
-            403,
-            "Not permitted to access this DocType."
-        )
+        return gen_response(403, "Not permitted to access this DocType.")
     except Exception as e:
         return exception_handler(e)
-

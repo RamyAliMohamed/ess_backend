@@ -163,7 +163,9 @@ def verify_2fa_otp(tmp_id, otp):
         emp_data = get_employee_by_user(user, fields=["name", "gender"])
 
         # Restore the unique_id (device token) that was cached during initial login
-        unique_id = frappe.safe_decode(frappe.cache.get(tmp_id + "_ess_unique_id")) or None
+        unique_id = (
+            frappe.safe_decode(frappe.cache.get(tmp_id + "_ess_unique_id")) or None
+        )
         if unique_id:
             if not register_device(emp_data.get("name"), unique_id):
                 return
@@ -207,7 +209,9 @@ def make_leave_application(*args, **kwargs):
         )
         leave_application_doc.update(kwargs)
         leave_application_doc.insert()
-        gen_response(200, "Leave application successfully added!", leave_application_doc.name)
+        gen_response(
+            200, "Leave application successfully added!", leave_application_doc.name
+        )
     except Exception as e:
         return exception_handler(e)
 
@@ -275,9 +279,7 @@ def get_leave_type(from_date=None, to_date=None):
         if not from_date:
             from_date = today()
         emp_data = get_employee_by_user(frappe.session.user)
-        leave_types = frappe.get_all(
-            "Leave Type", filters={}, fields=["name"]
-        )
+        leave_types = frappe.get_all("Leave Type", filters={}, fields=["name"])
         for leave_type in leave_types:
             leave_type["balance"] = get_leave_balance_on(
                 emp_data.get("name"),
@@ -289,18 +291,31 @@ def get_leave_type(from_date=None, to_date=None):
     except Exception as e:
         return exception_handler(e)
 
+
 @frappe.whitelist()
 @ess_validate(methods=["GET"])
 def medical_document_required_check(leave_type):
     try:
         setting = get_ess_settings()
-        if setting.required_medical_document and setting.medical_leave_type == leave_type:
-            return gen_response(200, "Medical document is required for this leave type!", {"medical_document_required": True})
-        
-        return gen_response(200, "Medical document Required Flag get successfully", {"medical_document_required": False})
-    
+        if (
+            setting.required_medical_document
+            and setting.medical_leave_type == leave_type
+        ):
+            return gen_response(
+                200,
+                "Medical document is required for this leave type!",
+                {"medical_document_required": True},
+            )
+
+        return gen_response(
+            200,
+            "Medical document Required Flag get successfully",
+            {"medical_document_required": False},
+        )
+
     except Exception as e:
         return exception_handler(e)
+
 
 @frappe.whitelist()
 @ess_validate(methods=["GET"])
@@ -325,11 +340,11 @@ def get_leave_application_list():
         ]
         upcoming_leaves = frappe.get_all(
             "Leave Application",
-            or_filters = {"from_date": [">", today()], "status": ["!=", "Approved"]},
+            or_filters={"from_date": [">", today()], "status": ["!=", "Approved"]},
             filters={"employee": emp_data.get("name")},
             fields=leave_application_fields,
         )
-        
+
         # Format dates
         for leave in upcoming_leaves:
             if leave.get("from_date"):
@@ -344,10 +359,10 @@ def get_leave_application_list():
         taken_leaves = frappe.get_all(
             "Leave Application",
             fields=leave_application_fields,
-            or_filters = {"from_date": ["<=", today()], "status": ["=", "Approved"]},
+            or_filters={"from_date": ["<=", today()], "status": ["=", "Approved"]},
             filters={"employee": emp_data.get("name")},
         )
-        
+
         # Format dates
         for leave in taken_leaves:
             if leave.get("from_date"):
@@ -399,7 +414,7 @@ def get_leave_application(name):
             "from_date",
             "to_date",
             "posting_date",
-            "half_day_date"
+            "half_day_date",
         ]
 
         leave_application = frappe.db.get_value(
@@ -413,7 +428,7 @@ def get_leave_application(name):
                 "attached_to_name": name,
                 "attached_to_field": "medical_supporting_document",
             },
-            ["file_name","name","file_url"],
+            ["file_name", "name", "file_url"],
             as_dict=True,
         )
 
@@ -758,7 +773,7 @@ def get_leave_balance_dashboard():
         return exception_handler(e)
 
 
-#moved into attendance.py file
+# moved into attendance.py file
 @frappe.whitelist()
 def get_attendance_details_dashboard():
     try:
@@ -766,7 +781,9 @@ def get_attendance_details_dashboard():
         if not emp_data:
             return gen_response(404, "Employee not found")
         today_date = getdate()
-        summary = _get_attendance_summary(emp_data["name"], today_date.year, today_date.month)
+        summary = _get_attendance_summary(
+            emp_data["name"], today_date.year, today_date.month
+        )
         return gen_response(200, "Attendance data get successfully", summary)
     except Exception as e:
         return exception_handler(e)
@@ -887,6 +904,7 @@ def get_attendance_details(emp_data, year=None, month=None):
 @frappe.whitelist()
 def run_attendance_report(employee, company):
     from hrms.hr.report.monthly_attendance_sheet.monthly_attendance_sheet import execute
+
     filters = {
         "filter_based_on": "Month",
         "month": cstr(frappe.utils.getdate().month),
@@ -1224,7 +1242,7 @@ def get_holiday_list(year=None):
                     "date": holiday_date.strftime("%d %b"),
                     "day": holiday_date.strftime("%A"),
                     "description": holiday.description,
-                    "holiday_date": holiday.holiday_date
+                    "holiday_date": holiday.holiday_date,
                 }
             )
         return gen_response(200, "Holiday list get successfully", holiday_list)
@@ -1277,7 +1295,9 @@ def get_attendance_list(year=None, month=None):
         for attendance in employee_attendance_list:
             # Format attendance date
             if attendance.get("attendance_date"):
-                attendance["attendance_date"] = attendance["attendance_date"].strftime("%d %A")
+                attendance["attendance_date"] = attendance["attendance_date"].strftime(
+                    "%d %A"
+                )
             employee_checkin_details = []
             if to_convert_timezone:
                 if attendance["in_time"]:
@@ -1327,7 +1347,7 @@ def get_attendance_list(year=None, month=None):
             "days_in_month": calendar.monthrange(int(year), int(month))[1],
             "present": present_count,
             "absent": absent_count,
-            "late": late_count
+            "late": late_count,
         }
         attendance_data = {
             "attendance_details": attendance_details,
@@ -1432,9 +1452,7 @@ def get_profile():
             "Employee", emp_data.get("name"), "image"
         )
         setting = get_ess_settings()
-        employee_details["allow_edit_profile"] = cint(
-            setting.allow_edit_profile
-        )
+        employee_details["allow_edit_profile"] = cint(setting.allow_edit_profile)
 
         return gen_response(200, "Profile get successfully", employee_details)
     except Exception as e:
@@ -1478,7 +1496,6 @@ def update_profile(**kwargs):
         new_data = {}
 
         for request_key, employee_field in field_map.items():
-
             new_value = kwargs.get(request_key)
 
             if new_value in [None, ""]:
@@ -1504,49 +1521,42 @@ def update_profile(**kwargs):
                 order_by="idx asc",
             )
 
-            new_education = [
-                row for row in education if row.get("school_univ")
-            ]
+            new_education = [row for row in education if row.get("school_univ")]
 
             if old_education != new_education:
                 old_data["education"] = old_education
                 new_data["education"] = new_education
 
         if not new_data:
-            return gen_response(
-                400,
-                "No changes found."
-            )
+            return gen_response(400, "No changes found.")
 
-        request_doc = frappe.get_doc({
-            "doctype": "Employee Details Update Request",
-            "employee": employee_name,
-            "data": json.dumps(
-                {
-                    "old": old_data,
-                    "new": new_data,
-                },
-                default=str,
-            ),
-        })
+        request_doc = frappe.get_doc(
+            {
+                "doctype": "Employee Details Update Request",
+                "employee": employee_name,
+                "data": json.dumps(
+                    {
+                        "old": old_data,
+                        "new": new_data,
+                    },
+                    default=str,
+                ),
+            }
+        )
         request_doc.insert()
 
         return gen_response(
             200,
             "Profile update request submitted successfully.",
-            {
-                "name": request_doc.name
-            },
+            {"name": request_doc.name},
         )
 
     except frappe.PermissionError:
-        return gen_response(
-            403,
-            "Not permitted to update profile."
-        )
+        return gen_response(403, "Not permitted to update profile.")
     except Exception as e:
         return exception_handler(e)
-    
+
+
 @frappe.whitelist()
 @ess_validate(methods=["POST"])
 def upload_documents():
@@ -1707,9 +1717,7 @@ def holiday_list(date=None):
         ["Holiday", "parent", "=", holiday_list],
     ]
 
-    holidays = frappe.get_all(
-        "Holiday", filters=filters, fields=["description"]
-    )
+    holidays = frappe.get_all("Holiday", filters=filters, fields=["description"])
     for h in holidays:
         h["title"] = "holiday"
 
@@ -2276,7 +2284,7 @@ def get_customer_list(start=0, page_length=10, filters=None):
             page_length=cint(page_length),
             order_by="modified desc",
         )
-        frappe.log_error(title="Customer List",message=str(customer_list))
+        frappe.log_error(title="Customer List", message=str(customer_list))
         return gen_response(200, "Customer list get successfully", customer_list)
     except frappe.PermissionError:
         return gen_response(500, "Not permitted read customer")
@@ -2438,8 +2446,14 @@ def get_profile_detail_tabs():
 
         personal_details = {}
         personal_details["employee_name"] = emp_doc.employee_name
-        personal_details["date_of_joining"] = emp_doc.date_of_joining.strftime("%d-%m-%Y") if emp_doc.date_of_joining else ""
-        personal_details["date_of_birth"] = emp_doc.date_of_birth.strftime("%d-%m-%Y") if emp_doc.date_of_birth else ""
+        personal_details["date_of_joining"] = (
+            emp_doc.date_of_joining.strftime("%d-%m-%Y")
+            if emp_doc.date_of_joining
+            else ""
+        )
+        personal_details["date_of_birth"] = (
+            emp_doc.date_of_birth.strftime("%d-%m-%Y") if emp_doc.date_of_birth else ""
+        )
         personal_details["personal_email"] = emp_doc.personal_email
         personal_details["gender"] = emp_doc.gender
         personal_details["cell_number"] = emp_doc.cell_number
@@ -2530,7 +2544,9 @@ def get_attendance_list_by_date(date=None):
         for attendance in employee_attendance_list:
             # Format attendance date
             if attendance.get("attendance_date"):
-                attendance["attendance_date"] = attendance["attendance_date"].strftime("%d %A")
+                attendance["attendance_date"] = attendance["attendance_date"].strftime(
+                    "%d %A"
+                )
 
         user_time_zone = frappe.db.get_value("User", frappe.session.user, "time_zone")
         system_timezone = get_system_timezone()

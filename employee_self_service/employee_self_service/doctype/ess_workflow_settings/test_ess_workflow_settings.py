@@ -12,11 +12,10 @@ EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 
-
 class IntegrationTestESSWorkflowSettings(IntegrationTestCase):
-	"""
-	Integration tests for ESSWorkflowSettings.
-	Use this class for testing interactions between multiple components.
-	"""
+    """
+    Integration tests for ESSWorkflowSettings.
+    Use this class for testing interactions between multiple components.
+    """
 
-	pass
+    pass

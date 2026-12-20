@@ -11,5 +11,7 @@ class ESSNotificationLog(Document):
         # subject, message, document name and device token) to
         # notification.nesscale.com. That relay is removed. Notifications are
         # kept in this log and shown inside the app. Push delivery will go
-        # through our own Firebase project when it is configured.
-        pass
+        # through our own Firebase project (FCM HTTP v1), see push.py.
+        from employee_self_service.push import queue_push_for_log
+
+        queue_push_for_log(self.name)

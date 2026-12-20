@@ -3,6 +3,7 @@ import wrapt
 from bs4 import BeautifulSoup
 from frappe import _
 
+
 def gen_response(status, message, data=[]):
     frappe.response["http_status_code"] = status
     if status == 500:

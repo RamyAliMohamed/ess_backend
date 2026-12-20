@@ -79,7 +79,9 @@ def get_quotation_list(
         for quotation in quotation_list:
             # Format date
             if quotation.get("transaction_date"):
-                quotation["transaction_date"] = quotation["transaction_date"].strftime("%d-%m-%Y")
+                quotation["transaction_date"] = quotation["transaction_date"].strftime(
+                    "%d-%m-%Y"
+                )
             quotation["grand_total"] = fmt_money(
                 quotation["grand_total"],
                 currency=global_defaults.get("default_currency"),

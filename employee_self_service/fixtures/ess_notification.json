@@ -322,5 +322,145 @@
   ],
   "subject": "{{frappe.utils.strip_html(doc.subject)}}",
   "value_changed": null
+ },
+ {
+  "condition": "doc.docstatus == 0",
+  "date_changed": null,
+  "days_before_or_after": 0,
+  "docstatus": 0,
+  "doctype": "ESS Notification",
+  "document_type": "Attendance Request",
+  "enabled": 1,
+  "event": "New",
+  "message": "{{ doc.employee_name }} requested attendance from {{ frappe.utils.formatdate(doc.from_date) }} to {{ frappe.utils.formatdate(doc.to_date) }} ({{ doc.reason }}).",
+  "modified": "2026-12-20 12:00:00.000000",
+  "name": "Attendance Request Created",
+  "notification_name": "Attendance Request Create",
+  "recipients": [
+   {
+    "parent": "Attendance Request Created",
+    "parentfield": "recipients",
+    "parenttype": "ESS Notification",
+    "receiver_by_document_field": null,
+    "receiver_by_employee_field": null,
+    "receiver_by_role": null,
+    "send_to_all_assignees": 0,
+    "send_to_reports_to": 1
+   }
+  ],
+  "subject": "New Attendance Request: {{ doc.employee_name }}",
+  "value_changed": null
+ },
+ {
+  "condition": null,
+  "date_changed": null,
+  "days_before_or_after": 0,
+  "docstatus": 0,
+  "doctype": "ESS Notification",
+  "document_type": "Attendance Request",
+  "enabled": 1,
+  "event": "Submit",
+  "message": "Your attendance request {{ doc.name }} from {{ frappe.utils.formatdate(doc.from_date) }} to {{ frappe.utils.formatdate(doc.to_date) }} has been approved.",
+  "modified": "2026-12-20 12:00:00.000000",
+  "name": "Attendance Request Approved",
+  "notification_name": "Attendance Request Approve",
+  "recipients": [
+   {
+    "parent": "Attendance Request Approved",
+    "parentfield": "recipients",
+    "parenttype": "ESS Notification",
+    "receiver_by_document_field": null,
+    "receiver_by_employee_field": "employee",
+    "receiver_by_role": null,
+    "send_to_all_assignees": 0,
+    "send_to_reports_to": 0
+   }
+  ],
+  "subject": "Attendance Request Approved",
+  "value_changed": null
+ },
+ {
+  "condition": null,
+  "date_changed": null,
+  "days_before_or_after": 0,
+  "docstatus": 0,
+  "doctype": "ESS Notification",
+  "document_type": "Attendance Request",
+  "enabled": 1,
+  "event": "Cancel",
+  "message": "Your attendance request {{ doc.name }} from {{ frappe.utils.formatdate(doc.from_date) }} to {{ frappe.utils.formatdate(doc.to_date) }} has been cancelled.",
+  "modified": "2026-12-20 12:00:00.000000",
+  "name": "Attendance Request Cancelled",
+  "notification_name": "Attendance Request Cancel",
+  "recipients": [
+   {
+    "parent": "Attendance Request Cancelled",
+    "parentfield": "recipients",
+    "parenttype": "ESS Notification",
+    "receiver_by_document_field": null,
+    "receiver_by_employee_field": "employee",
+    "receiver_by_role": null,
+    "send_to_all_assignees": 0,
+    "send_to_reports_to": 0
+   }
+  ],
+  "subject": "Attendance Request Cancelled",
+  "value_changed": null
+ },
+ {
+  "condition": "doc.docstatus == 0",
+  "date_changed": null,
+  "days_before_or_after": 0,
+  "docstatus": 0,
+  "doctype": "ESS Notification",
+  "document_type": "Shift Request",
+  "enabled": 1,
+  "event": "New",
+  "message": "{{ doc.employee_name }} requested {{ doc.shift_type }} from {{ frappe.utils.formatdate(doc.from_date) }}{% if doc.to_date %} to {{ frappe.utils.formatdate(doc.to_date) }}{% endif %}.",
+  "modified": "2026-12-20 12:00:00.000000",
+  "name": "Shift Request Created",
+  "notification_name": "Shift Request Create",
+  "recipients": [
+   {
+    "parent": "Shift Request Created",
+    "parentfield": "recipients",
+    "parenttype": "ESS Notification",
+    "receiver_by_document_field": "approver",
+    "receiver_by_employee_field": null,
+    "receiver_by_role": null,
+    "send_to_all_assignees": 0,
+    "send_to_reports_to": 0
+   }
+  ],
+  "subject": "New Shift Request: {{ doc.employee_name }} ({{ doc.shift_type }})",
+  "value_changed": null
+ },
+ {
+  "condition": null,
+  "date_changed": null,
+  "days_before_or_after": 0,
+  "docstatus": 0,
+  "doctype": "ESS Notification",
+  "document_type": "Shift Request",
+  "enabled": 1,
+  "event": "Submit",
+  "message": "Your shift request {{ doc.name }} for {{ doc.shift_type }} has been {{ doc.status }}.",
+  "modified": "2026-12-20 12:00:00.000000",
+  "name": "Shift Request Status Update",
+  "notification_name": "Shift Request Status Update",
+  "recipients": [
+   {
+    "parent": "Shift Request Status Update",
+    "parentfield": "recipients",
+    "parenttype": "ESS Notification",
+    "receiver_by_document_field": null,
+    "receiver_by_employee_field": "employee",
+    "receiver_by_role": null,
+    "send_to_all_assignees": 0,
+    "send_to_reports_to": 0
+   }
+  ],
+  "subject": "Shift Request {{ doc.status }}: {{ doc.shift_type }}",
+  "value_changed": null
  }
 ]

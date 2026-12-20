@@ -325,7 +325,14 @@ def get_item_list(
         filters.append(["Item", "show_in_mobile", "=", 1])
         item_list = frappe.get_list(
             "Item",
-            fields=["name", "item_name", "item_code", "image", "sales_uom", "stock_uom"],
+            fields=[
+                "name",
+                "item_name",
+                "item_code",
+                "image",
+                "sales_uom",
+                "stock_uom",
+            ],
             filters=filters,
             start=start,
             or_filters=or_filters,
@@ -489,7 +496,14 @@ def scan_item(barcode):
         item_list = frappe.get_list(
             "Item",
             filters={"name": item_details.get("item_code")},
-            fields=["name", "item_name", "item_code", "image", "sales_uom", "stock_uom"],
+            fields=[
+                "name",
+                "item_name",
+                "item_code",
+                "image",
+                "sales_uom",
+                "stock_uom",
+            ],
         )
         for item in item_list:
             item["uom"] = item.get("sales_uom") or item.get("stock_uom")
