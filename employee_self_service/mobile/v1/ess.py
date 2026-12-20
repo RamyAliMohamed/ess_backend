@@ -1041,6 +1041,7 @@ def create_employee_log(
         emp_data = get_employee_by_user(
             frappe.session.user, fields=["name", "default_shift", "branch"]
         )
+        validate_checkin_image()
         coordinates = get_coordinates(location, latitude, longitude)
         validate_checkin_location(
             emp_data.get("name"),
@@ -1059,7 +1060,7 @@ def create_employee_log(
         ).insert(ignore_permissions=True)
 
         if "file" in frappe.request.files:
-            file = upload_file()
+            file = upload_checkin_image()
             file.attached_to_doctype = "Employee Checkin"
             file.attached_to_name = log_doc.name
             file.attached_to_field = "attendance_image"
@@ -1071,6 +1072,22 @@ def create_employee_log(
         return gen_response(200, "Employee log added")
     except Exception as e:
         return exception_handler(e)
+
+
+def validate_checkin_image():
+    """ESS Settings > Check In With Image: the app always asks for a selfie, the
+    server now refuses a check-in without one too (old app / direct API call)."""
+    if cint(get_ess_settings().get("check_in_with_image")) and (
+        "file" not in frappe.request.files
+    ):
+        frappe.throw(_("Please take a photo to check in."))
+
+
+def upload_checkin_image():
+    """Selfies are personal data: keep them private (only users who can read the
+    Employee Checkin can open them), not public under /files."""
+    frappe.form_dict.is_private = 1
+    return upload_file()
 
 
 def get_coordinates(location=None, latitude=None, longitude=None):
@@ -1098,6 +1115,7 @@ def create_out_location_checkout(reason, out_time=None, location=None):
             frappe.session.user, fields=["name", "default_shift", "branch"]
         )
         validate_out_location_checkout(emp_data.get("name"), reason)
+        validate_checkin_image()
         out_time = out_time or now_datetime().__str__()[:-7]
 
         log_doc = frappe.get_doc(
@@ -1112,7 +1130,7 @@ def create_out_location_checkout(reason, out_time=None, location=None):
         ).insert(ignore_permissions=True)
 
         if "file" in frappe.request.files:
-            file = upload_file()
+            file = upload_checkin_image()
             file.attached_to_doctype = "Employee Checkin"
             file.attached_to_name = log_doc.name
             file.attached_to_field = "attendance_image"

@@ -212,6 +212,7 @@ def apply_expense(**data):
             exchange_rate=1,
         )
         expense_doc.update(data)
+        set_expense_cost_center(expense_doc, emp_data.name)
         expense_doc.insert()
 
         if data.get("attachments") is not None:
@@ -229,6 +230,23 @@ def apply_expense(**data):
         return gen_response(200, "Expense applied Successfully", expense_doc)
     except Exception as e:
         return exception_handler(e)
+
+
+def set_expense_cost_center(expense_doc, employee):
+    """ERPNext needs a Cost Center on every expense row before the claim can be
+    approved (submitted). The desk form copies it from the header; the app does
+    not send one, so use the employee's payroll cost center or the company's."""
+    cost_center = (
+        expense_doc.get("cost_center")
+        or frappe.db.get_value("Employee", employee, "payroll_cost_center")
+        or frappe.get_cached_value("Company", expense_doc.company, "cost_center")
+    )
+    if not cost_center:
+        return
+    expense_doc.cost_center = cost_center
+    for row in expense_doc.get("expenses") or []:
+        if not row.get("cost_center"):
+            row.cost_center = cost_center
 
 
 # update expense
@@ -249,6 +267,7 @@ def update_expense(**data):
 
         expense_doc = frappe.get_doc("Expense Claim", data.get("id"))
         expense_doc.update(data)
+        set_expense_cost_center(expense_doc, emp_data.name)
         expense_doc.save(ignore_permissions=True)
 
         if data.get("attachments") is not None:
