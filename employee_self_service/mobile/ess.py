@@ -600,6 +600,19 @@ def create_employee_log(log_type, location=None):
         emp_data = get_employee_by_user(
             frappe.session.user, fields=["name", "default_shift"]
         )
+        # One System: same geofencing as the v1 API, so this older endpoint
+        # cannot be used to skip it.
+        from employee_self_service.mobile.v1.ess import get_coordinates
+        from employee_self_service.mobile.v1.ess_location import (
+            validate_checkin_location,
+        )
+
+        coordinates = get_coordinates(location)
+        validate_checkin_location(
+            emp_data.get("name"),
+            coordinates.get("latitude"),
+            coordinates.get("longitude"),
+        )
         frappe.get_doc(
             doctype="Employee Checkin",
             employee=emp_data.get("name"),

@@ -48,6 +48,7 @@ from employee_self_service.mobile.v1.api_utils import (
     validate_employee_data,
 )
 from employee_self_service.mobile.v1.attendance import _get_attendance_summary
+from employee_self_service.mobile.v1.ess_location import validate_checkin_location
 from employee_self_service.mobile.v1.task import *
 from employee_self_service.mobile.v1.transactions import *
 from employee_self_service.utils import add_ess_comment
@@ -1034,10 +1035,18 @@ def create_employee_log(
     attendance_image=None,
     latitude=None,
     longitude=None,
+    is_mocked=None,
 ):
     try:
         emp_data = get_employee_by_user(
             frappe.session.user, fields=["name", "default_shift", "branch"]
+        )
+        coordinates = get_coordinates(location, latitude, longitude)
+        validate_checkin_location(
+            emp_data.get("name"),
+            coordinates.get("latitude"),
+            coordinates.get("longitude"),
+            is_mocked=is_mocked,
         )
         log_doc = frappe.get_doc(
             doctype="Employee Checkin",
@@ -1046,7 +1055,7 @@ def create_employee_log(
             time=log_time if log_time else now_datetime().__str__()[:-7],
             location=location,
             odometer_reading=odometer_reading,
-            **get_coordinates(location, latitude, longitude),
+            **coordinates,
         ).insert(ignore_permissions=True)
 
         if "file" in frappe.request.files:
@@ -1083,11 +1092,13 @@ def get_coordinates(location=None, latitude=None, longitude=None):
 
 
 @frappe.whitelist()
-def create_out_location_checkout(out_time, reason, location=None):
+def create_out_location_checkout(reason, out_time=None, location=None):
     try:
         emp_data = get_employee_by_user(
             frappe.session.user, fields=["name", "default_shift", "branch"]
         )
+        validate_out_location_checkout(emp_data.get("name"), reason)
+        out_time = out_time or now_datetime().__str__()[:-7]
 
         log_doc = frappe.get_doc(
             doctype="Employee Checkin",
@@ -1113,6 +1124,34 @@ def create_out_location_checkout(out_time, reason, location=None):
         return gen_response(200, "Employee log added")
     except Exception as e:
         return exception_handler(e)
+
+
+def validate_out_location_checkout(employee, reason):
+    """Allow Out of Location Checkout must be on, with a reason, within the monthly limit."""
+    settings = get_ess_settings()
+    if not cint(settings.get("out_of_location_checkout")):
+        frappe.throw(_("Out of location checkout is not allowed."))
+    if not (reason or "").strip():
+        frappe.throw(
+            _("Please enter the reason for checking out outside your location.")
+        )
+    limit = cint(settings.get("allow_number_of_out_of_location_checkout"))
+    if limit > 0:
+        month_start = get_first_day(today())
+        used = frappe.db.count(
+            "Employee Checkin",
+            {
+                "employee": employee,
+                "out_of_location_checkout": 1,
+                "time": [">=", month_start],
+            },
+        )
+        if used >= limit:
+            frappe.throw(
+                _(
+                    "You have used all {0} out of location checkouts allowed this month."
+                ).format(limit)
+            )
 
 
 def update_shift_last_sync(emp_data):
