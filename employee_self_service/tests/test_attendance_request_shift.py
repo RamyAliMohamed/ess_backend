@@ -28,10 +28,14 @@ class TestAttendanceRequestShiftDefault(IntegrationTestCase):
             }
         )
         frappe.clear_cache(doctype="Attendance Request")
+        # new_doc keeps a per-request template of each doctype's defaults
+        frappe.local.new_doc_templates.pop("Attendance Request", None)
 
     def tearDown(self):
         frappe.db.rollback()
         frappe.clear_cache(doctype="Attendance Request")
+        # new_doc keeps a per-request template of each doctype's defaults
+        frappe.local.new_doc_templates.pop("Attendance Request", None)
 
     def new(self, **kw):
         doc = frappe.get_doc({"doctype": "Attendance Request", **kw})
