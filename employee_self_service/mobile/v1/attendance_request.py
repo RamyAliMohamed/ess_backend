@@ -25,6 +25,11 @@ def create_attendance_request(*args, **kwargs):
         + ["half_day", "half_day_date", "include_holidays", "shift", "explanation"]
         + get_permission_fields()
     }
+    # Never leave "shift" out: a missing value is filled from the site's
+    # defaults (a default Shift Type on the field, user defaults...), which is
+    # not necessarily this employee's shift. Empty lets HRMS pick the shift
+    # assigned to the employee for these dates.
+    data["shift"] = data.get("shift") or ""
     missing_fields = [field for field in required_fields if not data[field]]
 
     if missing_fields:
