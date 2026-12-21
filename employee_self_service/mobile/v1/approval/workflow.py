@@ -63,16 +63,14 @@ def get_workflow_documents(start=1, page_length=10, document_type=None, internal
                 filters={
                     "workflow_state": ["!=", ""],
                 },
-                fields=[
-                    "name",
-                    "workflow_state",
-                    "modified",
-                    f"'{doctype}' as doctype",
-                ],
+                # Frappe v16 rejects literal SELECT expressions such as
+                # "'Leave Application' as doctype", so set it in Python.
+                fields=["name", "workflow_state", "modified"],
                 order_by="modified desc",
             )
 
             for doc in workflow_documents:
+                doc["doctype"] = doctype
                 # Skip until reaching the start_index for valid ones
                 transitions = get_transitions(
                     frappe.get_doc(doc["doctype"], doc["name"])
