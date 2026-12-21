@@ -39,6 +39,8 @@ class TestAttendanceRequestShiftDefault(IntegrationTestCase):
 
     def new(self, **kw):
         doc = frappe.get_doc({"doctype": "Attendance Request", **kw})
+        # the first steps of Document.insert()
+        doc.set("__islocal", True)
         doc._set_defaults()
         return doc
 
