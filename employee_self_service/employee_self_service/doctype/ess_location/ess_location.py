@@ -18,22 +18,22 @@ def parse_coordinate(value, label, low, high):
         number = float(text)
     except ValueError:
         frappe.throw(
-            _("{0} must be a number with a dot as decimal mark, e.g. 30.0844509").format(
-                _(label)
-            )
+            _(
+                "{0} must be a number with a dot as decimal mark, e.g. 30.0844509"
+            ).format(label)
         )
     if not low <= number <= high:
-        frappe.throw(_("{0} must be between {1} and {2}").format(_(label), low, high))
+        frappe.throw(_("{0} must be between {1} and {2}").format(label, low, high))
     return number
 
 
 class ESSLocation(Document):
     def validate(self):
-        lat = parse_coordinate(self.latitude, "Latitude", -90, 90)
-        lng = parse_coordinate(self.longitude, "Longitude", -180, 180)
+        lat = parse_coordinate(self.latitude, _("Latitude"), -90, 90)
+        lng = parse_coordinate(self.longitude, _("Longitude"), -180, 180)
         if (lat is None) != (lng is None):
             frappe.throw(_("Set both Latitude and Longitude"))
-        parse_coordinate(self.radius, "Radius", 0, 1000000)
+        parse_coordinate(self.radius, _("Radius"), 0, 1000000)
         for field in ("latitude", "longitude", "radius"):
             if self.get(field):
                 self.set(field, str(self.get(field)).strip())

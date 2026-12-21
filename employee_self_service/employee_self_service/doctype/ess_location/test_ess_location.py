@@ -30,4 +30,6 @@ class TestESSLocation(FrappeTestCase):
         # The two points from the field report are about 9.46 km apart.
         d = distance_in_meters(30.0320, 31.1104, 30.0844509, 31.0330473)
         self.assertAlmostEqual(d, 9457, delta=5)
-        self.assertLess(distance_in_meters(30.0844509, 31.0330473, 30.0845, 31.0331), 15)
+        self.assertLess(
+            distance_in_meters(30.0844509, 31.0330473, 30.0845, 31.0331), 15
+        )
