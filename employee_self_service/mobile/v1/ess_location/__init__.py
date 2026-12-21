@@ -161,6 +161,12 @@ def validate_checkin_location(employee, latitude, longitude, is_mocked=False):
     dist, loc = nearest
     frappe.throw(
         _(
-            "You are out of your assigned location. You are {0} m away from {1} (allowed {2} m)."
-        ).format(int(round(dist)), loc["name"], int(loc["radius"]))
+            "You are out of your assigned location. You are {0} m away from {1} (allowed {2} m). Your location: {3}, {4}."
+        ).format(
+            int(round(dist)),
+            loc["name"],
+            int(loc["radius"]),
+            "{:.6f}".format(lat),
+            "{:.6f}".format(lng),
+        )
     )
